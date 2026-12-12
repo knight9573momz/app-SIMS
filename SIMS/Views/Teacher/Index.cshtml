@@ -19,92 +19,87 @@
     };
 }
 
-<div class="space-y-6">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-            <h2 class="page-title">Faculty Directory</h2>
-            <p class="page-subtitle">Manage teaching staff profiles, departments and course assignments.</p>
-        </div>
-        <a asp-action="Create" class="btn btn-primary">
-            <span class="material-symbols-outlined text-[18px]">person_add</span>
-            <span>Add Teacher</span>
-        </a>
+<div class="page-header">
+    <div>
+        <h1>Faculty Directory</h1>
+        <p class="text-muted">Manage teaching staff profiles, departments and course assignments.</p>
     </div>
+    <div class="page-actions">
+        <a asp-action="Create" class="btn btn-primary btn-md">+ Add Teacher</a>
+    </div>
+</div>
 
-    <form asp-action="Index" method="get" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="relative w-full sm:w-96">
-            <span class="material-symbols-outlined absolute left-3.5 top-2.5 text-[18px] text-light-on-surface-muted dark:text-dark-on-surface-muted">search</span>
-            <input type="search" name="search" value="@search" placeholder="Search by name, code or email..." class="input pl-10" />
+<section class="card" style="margin-bottom: var(--space-6);">
+    <form asp-action="Index" method="get" class="table-toolbar" style="margin-bottom: 0;">
+        <div class="table-filters">
+            <div>
+                <label class="sr-only" for="teacherSearch">Search teachers</label>
+                <input id="teacherSearch" type="search" name="search" value="@search" class="form-control" placeholder="Search by name, code or email..." />
+            </div>
+            <button type="submit" class="btn btn-primary btn-md">Search</button>
+            <a asp-action="Index" class="btn btn-secondary btn-md">Reset</a>
         </div>
-        <div class="flex items-center gap-2">
-            <button type="submit" class="btn btn-primary">Search</button>
-            <a asp-action="Index" class="btn btn-secondary">Reset</a>
-            <span class="badge badge-neutral">@Model.TotalCount teachers</span>
-        </div>
+        <span class="badge badge-neutral">@Model.TotalCount teachers</span>
     </form>
+</section>
 
-    <div class="overflow-hidden rounded-xl border border-light-border bg-light-surface shadow-sm dark:border-dark-border dark:bg-dark-surface">
-        <div class="overflow-x-auto">
-            <table class="table-lumina">
+<section class="card">
+    @if (Model.Items.Count == 0)
+    {
+        @await Html.PartialAsync("Partials/_EmptyState", new EmptyStateModel
+        {
+            Icon = "badge",
+            Title = "No teachers found",
+            Message = "No faculty profiles match the current search. Add a new teacher to get started.",
+            ActionText = "Add Teacher",
+            ActionUrl = "Create",
+            ActionController = "Teacher"
+        })
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th>Teacher</th>
                         <th>Email</th>
                         <th>Department</th>
                         <th>Courses</th>
-                        <th class="text-right">Actions</th>
+                        <th style="text-align: right;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @if (Model.Items.Count == 0)
+                    @foreach (var teacher in Model.Items)
                     {
                         <tr>
-                            <td colspan="5">
-                                @await Html.PartialAsync("Partials/_EmptyState", new EmptyStateModel
-                                {
-                                    Icon = "badge",
-                                    Title = "No teachers found",
-                                    Message = "No faculty profiles match the current search. Add a new teacher to get started.",
-                                    ActionText = "Add Teacher",
-                                    ActionUrl = "Create",
-                                    ActionController = "Teacher"
-                                })
+                            <td>
+                                <div class="flex-row" style="gap: var(--space-3);">
+                                    <span class="avatar avatar-initials">@UiFormat.Initials(teacher.FullName)</span>
+                                    <div>
+                                        <div><strong>@teacher.FullName</strong></div>
+                                        <div class="text-small font-mono">@teacher.TeacherCode</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@teacher.Email</td>
+                            <td>@teacher.Department</td>
+                            <td><span class="badge badge-info">@teacher.CourseCount courses</span></td>
+                            <td>
+                                <div class="row-actions">
+                                    <a asp-action="Details" asp-route-id="@teacher.Id" class="btn btn-ghost btn-sm">View</a>
+                                    <a asp-action="Edit" asp-route-id="@teacher.Id" class="btn btn-secondary btn-sm">Edit</a>
+                                    <form asp-action="Delete" asp-route-id="@teacher.Id" method="post" class="inline-form" data-confirm="Delete this teacher record?">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
-                    }
-                    else
-                    {
-                        @foreach (var teacher in Model.Items)
-                        {
-                            <tr>
-                                <td>
-                                    <div class="flex items-center gap-3">
-                                        <span class="avatar avatar-initials h-9 w-9 text-[12px]">@UiFormat.Initials(teacher.FullName)</span>
-                                        <div class="min-w-0">
-                                            <div class="truncate font-semibold text-light-on-surface dark:text-dark-on-surface">@teacher.FullName</div>
-                                            <div class="truncate font-mono text-body-sm text-primary">@teacher.TeacherCode</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="text-light-on-surface dark:text-dark-on-surface">@teacher.Email</td>
-                                <td class="text-light-on-surface dark:text-dark-on-surface">@teacher.Department</td>
-                                <td><span class="badge badge-info">@teacher.CourseCount courses</span></td>
-                                <td class="text-right">
-                                    <div class="inline-flex items-center gap-2">
-                                        <a asp-action="Details" asp-route-id="@teacher.Id" class="text-label-md font-semibold text-primary hover:underline">Details</a>
-                                        <a asp-action="Edit" asp-route-id="@teacher.Id" class="text-label-md font-semibold text-accent hover:underline">Edit</a>
-                                        <form asp-action="Delete" asp-route-id="@teacher.Id" method="post" class="inline" data-confirm="Delete this teacher record?">
-                                            @Html.AntiForgeryToken()
-                                            <button type="submit" class="text-label-md font-semibold text-error hover:underline">Delete</button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
                     }
                 </tbody>
             </table>
         </div>
         <partial name="Partials/_Pagination" model="pagination" />
-    </div>
-</div>
+    }
+</section>

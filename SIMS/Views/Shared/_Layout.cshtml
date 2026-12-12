@@ -1,48 +1,152 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var displayName = User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name ?? "Guest";
+    var roleName = User.FindFirst(ClaimTypes.Role)?.Value ?? string.Empty;
+    var activeNav = ViewData["ActiveNav"]?.ToString() ?? string.Empty;
+    var dashboardAction = User.IsInRole("Lecturer") ? "Faculty" : User.IsInRole("Student") ? "Student" : "Index";
+    var initials = string.IsNullOrWhiteSpace(displayName)
+        ? "U"
+        : string.Concat(displayName
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(part => char.ToUpperInvariant(part[0])));
+
+    string NavClass(string key) => string.Equals(activeNav, key, StringComparison.OrdinalIgnoreCase) ? "nav-link active" : "nav-link";
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Student Information Management System" />
     <title>@ViewData["Title"] - SIMS</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <script>
+        (function () {
+            try {
+                var saved = window.localStorage.getItem("sims-theme");
+                var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+                document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+            } catch (error) {
+                document.documentElement.setAttribute("data-theme", "light");
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/SIMS.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">SIMS</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+    <a class="sr-only" href="#main-content">Skip to main content</a>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - SIMS - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="header-brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark">SI</span><span>SIMS</span>
+            </a>
+
+            @if (isAuthenticated)
+            {
+                <nav class="header-nav" aria-label="Primary Navigation">
+                    <a class="@NavClass("dashboard")" asp-controller="Dashboard" asp-action="@dashboardAction">Dashboard</a>
+
+                    @if (User.IsInRole("Admin") || User.IsInRole("Lecturer"))
+                    {
+                        <a class="@NavClass("student")" asp-controller="Student" asp-action="Index">Students</a>
+                    }
+
+                    <a class="@NavClass("course")" asp-controller="Course" asp-action="Index">Courses</a>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="@NavClass("teacher")" asp-controller="Teacher" asp-action="Index">Teachers</a>
+                    }
+
+                    @if (User.IsInRole("Admin") || User.IsInRole("Lecturer"))
+                    {
+                        <a class="@NavClass("enrollment")" asp-controller="Enrollment" asp-action="Index">Enrollments</a>
+                    }
+
+                    <a class="@NavClass("timetable")" asp-controller="Timetable" asp-action="Index">Timetable</a>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="@NavClass("users")" asp-controller="Users" asp-action="Index">Users</a>
+                        <a class="@NavClass("reports")" asp-controller="Dashboard" asp-action="Index" asp-route-view="reports">Reports</a>
+                    }
+                </nav>
+            }
+
+            <div class="header-actions">
+                <button id="theme-toggle" class="btn btn-secondary btn-sm" type="button" aria-pressed="false">Dark</button>
+
+                @if (isAuthenticated)
+                {
+                    <div class="dropdown">
+                        <button class="avatar-btn" type="button" data-dropdown-toggle="user-menu" aria-expanded="false">
+                            <span class="avatar-circle">@initials</span><span>@displayName</span>
+                        </button>
+                        <div id="user-menu" class="dropdown-menu">
+                            <span class="dropdown-item text-small text-muted">@roleName</span>
+                            <a class="dropdown-item" asp-controller="Profile" asp-action="Index">Profile</a>
+                            <form method="post" asp-controller="Login" asp-action="Logout">
+                                @Html.AntiForgeryToken()
+                                <button class="dropdown-item" type="submit">Logout</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a class="btn btn-primary btn-sm" asp-controller="Login" asp-action="Index">Sign in</a>
+                }
+
+                @if (isAuthenticated)
+                {
+                    <button id="mobile-menu-toggle" class="btn btn-ghost btn-sm mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">Menu</button>
+                }
+            </div>
         </div>
-    </footer>
+
+        @if (isAuthenticated)
+        {
+            <nav id="mobile-nav-panel" class="mobile-nav-panel" aria-label="Mobile Navigation">
+                <a class="@NavClass("dashboard")" asp-controller="Dashboard" asp-action="@dashboardAction">Dashboard</a>
+
+                @if (User.IsInRole("Admin") || User.IsInRole("Lecturer"))
+                {
+                    <a class="@NavClass("student")" asp-controller="Student" asp-action="Index">Students</a>
+                }
+
+                <a class="@NavClass("course")" asp-controller="Course" asp-action="Index">Courses</a>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="@NavClass("teacher")" asp-controller="Teacher" asp-action="Index">Teachers</a>
+                }
+
+                @if (User.IsInRole("Admin") || User.IsInRole("Lecturer"))
+                {
+                    <a class="@NavClass("enrollment")" asp-controller="Enrollment" asp-action="Index">Enrollments</a>
+                }
+
+                <a class="@NavClass("timetable")" asp-controller="Timetable" asp-action="Index">Timetable</a>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="@NavClass("users")" asp-controller="Users" asp-action="Index">Users</a>
+                    <a class="@NavClass("reports")" asp-controller="Dashboard" asp-action="Index" asp-route-view="reports">Reports</a>
+                }
+            </nav>
+        }
+    </header>
+
+    <main id="main-content" class="page-container">
+        @await Html.PartialAsync("Partials/_FlashMessages")
+        @RenderBody()
+    </main>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -2,18 +2,18 @@
     ViewData["Title"] = "Welcome";
 }
 
-<div class="flex min-h-[60vh] items-center justify-center">
-    <div class="card w-full max-w-lg p-8 text-center">
-        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-container text-accent">
-            <img src="~/lumina/img/lumina-mark.svg" alt="" class="h-10 w-10" />
+<div class="auth-layout">
+    <div class="card glass" style="max-width: 32rem; text-align: center;">
+        <div class="header-brand" style="justify-content: center; margin-bottom: var(--space-4);">
+            <span class="brand-mark">SI</span><span>SIMS</span>
         </div>
-        <h1 class="mt-4 font-headline text-headline-lg font-bold text-light-on-surface dark:text-dark-on-surface">Welcome to SIMS Lumina</h1>
-        <p class="mt-2 text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        <h1 class="h2">Welcome to SIMS Lumina</h1>
+        <p class="text-muted" style="margin-top: var(--space-2);">
             Your session is being routed to the appropriate institutional workspace.
         </p>
-        <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">Open Dashboard</a>
-            <a asp-controller="Login" asp-action="Index" class="btn btn-secondary">Sign In</a>
+        <div class="page-actions" style="justify-content: center; margin-top: var(--space-6);">
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary btn-md">Open Dashboard</a>
+            <a asp-controller="Login" asp-action="Index" class="btn btn-secondary btn-md">Sign In</a>
         </div>
     </div>
 </div>

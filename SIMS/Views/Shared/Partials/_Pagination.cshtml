@@ -28,14 +28,13 @@
     }
 }
 
-<nav class="flex flex-col gap-3 border-t border-light-border px-4 py-3 text-body-sm text-light-on-surface-muted sm:flex-row sm:items-center sm:justify-between dark:border-dark-border dark:text-dark-on-surface-muted" aria-label="Pagination">
-    <div class="flex flex-wrap items-center gap-3">
-        <span>Showing <span class="font-semibold text-light-on-surface tabular-nums dark:text-dark-on-surface">@(Model.FromItem)-@(Model.ToItem)</span> of <span class="font-semibold text-light-on-surface tabular-nums dark:text-dark-on-surface">@Model.TotalCount</span></span>
+<nav class="pagination" aria-label="Pagination">
+    <div class="table-filters">
+        <span class="text-small">Showing <strong class="tabular-nums">@(Model.FromItem)-@(Model.ToItem)</strong> of <strong class="tabular-nums">@Model.TotalCount</strong></span>
         @if (pageSizeOptions.Length > 0)
         {
-            <span class="hidden h-4 border-l border-light-border sm:block dark:border-dark-border"></span>
-            <div class="flex items-center gap-1">
-                <span>Rows:</span>
+            <div class="table-filters">
+                <span class="text-small">Rows:</span>
                 @foreach (var size in pageSizeOptions)
                 {
                     var sizeRoute = new Dictionary<string, string>(routeValues, StringComparer.OrdinalIgnoreCase)
@@ -43,60 +42,48 @@
                         ["pageSize"] = size.ToString(CultureInfo.InvariantCulture)
                     };
                     <a asp-action="@Model.Action" asp-controller="@Model.Controller" asp-route-page="1" asp-all-route-data="sizeRoute"
-                       class="rounded px-1.5 py-0.5 font-semibold tabular-nums transition-colors @(size == Model.PageSize ? "bg-primary-container text-primary dark:bg-dark-surface-container dark:text-dark-on-surface" : "hover:bg-light-surface-container dark:hover:bg-dark-surface-container")">@size</a>
+                       class="page-btn @(size == Model.PageSize ? "active" : string.Empty) tabular-nums">@size</a>
                 }
             </div>
         }
     </div>
 
-    <div class="flex flex-wrap items-center gap-1">
+    <div class="pagination-controls">
         @if (Model.HasPrevious)
         {
             <a asp-action="@Model.Action" asp-controller="@Model.Controller" asp-route-page="@(Model.Page - 1)" asp-all-route-data="routeValues"
-               class="inline-flex h-8 items-center gap-1 rounded-lg border border-light-border px-2.5 font-semibold text-light-on-surface transition-colors hover:bg-light-surface-container dark:border-dark-border dark:text-dark-on-surface dark:hover:bg-dark-surface-container">
-                <span class="material-symbols-outlined text-[16px]">chevron_left</span>
-                <span class="hidden sm:inline">Previous</span>
-            </a>
+               class="page-btn">Previous</a>
         }
         else
         {
-            <span class="inline-flex h-8 cursor-not-allowed items-center gap-1 rounded-lg border border-light-border px-2.5 font-semibold opacity-50 dark:border-dark-border">
-                <span class="material-symbols-outlined text-[16px]">chevron_left</span>
-                <span class="hidden sm:inline">Previous</span>
-            </span>
+            <span class="page-btn" aria-disabled="true" style="opacity:.5;cursor:not-allowed;">Previous</span>
         }
 
         @foreach (var page in pages)
         {
             if (page == -1)
             {
-                <span class="px-1.5 text-light-on-surface-muted dark:text-dark-on-surface-muted">&hellip;</span>
+                <span class="text-small">&hellip;</span>
             }
             else if (page == Model.Page)
             {
-                <span aria-current="page" class="inline-flex h-8 min-w-8 items-center justify-center rounded-lg bg-primary px-2 font-semibold text-on-primary tabular-nums shadow-sm">@(page)</span>
+                <span aria-current="page" class="page-btn active tabular-nums">@(page)</span>
             }
             else
             {
                 <a asp-action="@Model.Action" asp-controller="@Model.Controller" asp-route-page="@(page)" asp-all-route-data="routeValues"
-                   class="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-light-border px-2 font-semibold text-light-on-surface tabular-nums transition-colors hover:bg-light-surface-container dark:border-dark-border dark:text-dark-on-surface dark:hover:bg-dark-surface-container">@(page)</a>
+                   class="page-btn tabular-nums">@(page)</a>
             }
         }
 
         @if (Model.HasNext)
         {
             <a asp-action="@Model.Action" asp-controller="@Model.Controller" asp-route-page="@(Model.Page + 1)" asp-all-route-data="routeValues"
-               class="inline-flex h-8 items-center gap-1 rounded-lg border border-light-border px-2.5 font-semibold text-light-on-surface transition-colors hover:bg-light-surface-container dark:border-dark-border dark:text-dark-on-surface dark:hover:bg-dark-surface-container">
-                <span class="hidden sm:inline">Next</span>
-                <span class="material-symbols-outlined text-[16px]">chevron_right</span>
-            </a>
+               class="page-btn">Next</a>
         }
         else
         {
-            <span class="inline-flex h-8 cursor-not-allowed items-center gap-1 rounded-lg border border-light-border px-2.5 font-semibold opacity-50 dark:border-dark-border">
-                <span class="hidden sm:inline">Next</span>
-                <span class="material-symbols-outlined text-[16px]">chevron_right</span>
-            </span>
+            <span class="page-btn" aria-disabled="true" style="opacity:.5;cursor:not-allowed;">Next</span>
         }
     </div>
 </nav>

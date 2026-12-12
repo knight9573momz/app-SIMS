@@ -4,46 +4,38 @@
     var showCards = ViewData["SkeletonCards"] as bool? ?? true;
 }
 
-<div class="space-y-5">
+<div class="stack-6">
     @if (showCards)
     {
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="kpi-grid-asymmetric">
             @for (var card = 0; card < 4; card++)
             {
-                <div class="kpi-card animate-pulse space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div class="skeleton h-4 w-24"></div>
-                        <div class="skeleton h-8 w-8 rounded-lg"></div>
-                    </div>
-                    <div class="skeleton h-8 w-32"></div>
-                    <div class="skeleton h-3 w-40"></div>
+                <div class="kpi-card" aria-hidden="true">
+                    <div class="skeleton-bar" style="width: 60%;"></div>
+                    <div class="skeleton-bar" style="width: 45%; height: 2rem;"></div>
+                    <div class="skeleton-bar" style="width: 75%;"></div>
                 </div>
             }
         </div>
     }
 
-    <div class="overflow-hidden rounded-xl border border-light-border bg-light-surface shadow-sm dark:border-dark-border dark:bg-dark-surface">
-        <div class="flex items-center justify-between border-b border-light-border p-4 dark:border-dark-border">
-            <div class="skeleton h-9 w-64 rounded-lg"></div>
-            <div class="flex gap-2">
-                <div class="skeleton h-9 w-24 rounded-lg"></div>
-                <div class="skeleton h-9 w-28 rounded-lg"></div>
+    <div class="card" aria-busy="true">
+        <div class="table-toolbar">
+            <div class="skeleton-bar" style="width: 16rem; height: 2rem;"></div>
+            <div class="flex-row">
+                <div class="skeleton-bar" style="width: 6rem; height: 2rem;"></div>
+                <div class="skeleton-bar" style="width: 7rem; height: 2rem;"></div>
             </div>
         </div>
-        <div class="divide-y divide-light-border p-4 dark:divide-dark-border">
+        <div class="list-divide">
             @for (var row = 0; row < rows; row++)
             {
-                <div class="flex items-center justify-between py-3">
-                    <div class="flex items-center gap-3">
-                        <div class="skeleton h-8 w-8 rounded-full"></div>
-                        <div class="space-y-1.5">
-                            <div class="skeleton h-4 w-36"></div>
-                            <div class="skeleton h-3 w-48"></div>
-                        </div>
-                    </div>
-                    <div class="skeleton hidden h-4 w-28 md:block"></div>
-                    <div class="skeleton h-6 w-20 rounded-full"></div>
-                    <div class="skeleton h-4 w-16"></div>
+                <div class="skeleton-row">
+                    <div class="skeleton-bar"></div>
+                    <div class="skeleton-bar"></div>
+                    <div class="skeleton-bar"></div>
+                    <div class="skeleton-bar"></div>
+                    <div class="skeleton-bar"></div>
                 </div>
             }
         </div>
