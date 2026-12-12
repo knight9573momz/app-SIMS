@@ -96,6 +96,12 @@ All seeded accounts use the password `12345`.
 
 The login form posts `Username` and `Password` to `/Login`. Invalid credentials show `Your account invalid`.
 
+The sign-in screen also lists the demo accounts above with a one-click **Use** action that fills the username and password fields.
+
+## User Interface
+
+The MVC views use the Stitch design system: a shared `_Layout` with a role-aware navigation bar, glassmorphism cards, KPI grids, data tables, form grids and dark mode. Styles and interactions live in `SIMS/wwwroot/css/site.css` and `SIMS/wwwroot/js/site.js`. All pages were verified with runtime HTTP checks (200 for authorized pages, 302 redirects for unauthorized access).
+
 ## Data Storage
 
 Data is stored under `App_Data` by default. The location is configurable through the `Sims:DataDirectory` key in `SIMS/appsettings.json`; relative paths are resolved against the web content root.
